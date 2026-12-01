@@ -1,0 +1,30 @@
+services:
+  proxy:
+    image: caddy:2.11.9-alpine
+    user: "65532:65532"
+    entrypoint: ["/bin/sh", "/etc/caddy/start-proxy.sh"]
+    ports:
+      - "8080:8080"
+    environment:
+      STUDIO_UPSTREAM_HOST: "${STUDIO_UPSTREAM_HOST:?Set the Studio hostname in Timeweb}"
+      STUDIO_UPSTREAM_PORT: "${STUDIO_UPSTREAM_PORT:-443}"
+      XDG_CONFIG_HOME: /tmp/config
+      XDG_DATA_HOME: /tmp/data
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+      - source: proxy_start
+        target: /etc/caddy/start-proxy.sh
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/login"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+configs:
+  caddyfile:
+    file: ./Caddyfile
+  proxy_start:
+    file: ./start.sh
