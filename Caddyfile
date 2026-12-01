@@ -1,0 +1,16 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	@loop header X-EAM-Studio-Proxy-Hop eam-ru-ingress
+	respond @loop 508
+
+	reverse_proxy https://{$STUDIO_UPSTREAM_HOST}:{$STUDIO_UPSTREAM_PORT:443} {
+		header_up Host {$STUDIO_UPSTREAM_HOST}
+		header_up X-EAM-Studio-Proxy-Hop eam-ru-ingress
+		flush_interval 50ms
+	}
+}
